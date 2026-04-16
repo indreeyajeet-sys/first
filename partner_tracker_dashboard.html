@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f2f5;color:#1a1a2e;min-height:100vh}
+:root{
+  --red:#e74c3c;--red-bg:#fdecea;--red-text:#c0392b;
+  --yellow:#f39c12;--yellow-bg:#fef9e7;--yellow-text:#d68910;
+  --green:#27ae60;--green-bg:#eafaf1;--green-text:#1e8449;
+  --blue:#2980b9;--navy:#1a1a2e;--card:#fff;
+  --border:#e2e8f0;--muted:#718096;--surface:#f7fafc;
+}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#1a1a2e;color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar h1{font-size:16px;font-weight:600;letter-spacing:0.5px}
+.topbar-right{display:flex;align-items:center;gap:12px;font-size:13px}
+.user-badge{background:#ffffff22;padding:4px 10px;border-radius:6px;font-size:12px}
+.role-pill{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;text-transform:uppercase}
+.role-admin{background:#e74c3c;color:#fff}
+.role-partner{background:#27ae60;color:#fff}
+.btn{padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s}
+.btn-primary{background:#2980b9;color:#fff}.btn-primary:hover{background:#2471a3}
+.btn-danger{background:#e74c3c;color:#fff}.btn-danger:hover{background:#c0392b}
+.btn-ghost{background:transparent;color:#718096;border:1px solid #e2e8f0}.btn-ghost:hover{background:#f7fafc}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-success{background:#27ae60;color:#fff}.btn-success:hover{background:#1e8449}
+.main-layout{display:flex;flex:1;overflow:hidden}
+.sidebar{width:220px;background:#fff;border-right:1px solid #e2e8f0;padding:16px 0;flex-shrink:0;overflow-y:auto}
+.sidebar-section{padding:6px 16px;font-size:11px;font-weight:700;text-transform:uppercase;color:#a0aec0;letter-spacing:0.8px;margin-top:12px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:13px;color:#4a5568;transition:all 0.1s;border-left:3px solid transparent}
+.nav-item:hover{background:#f7fafc;color:#1a1a2e}
+.nav-item.active{background:#ebf4ff;color:#2980b9;border-left-color:#2980b9;font-weight:600}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.content{flex:1;overflow-y:auto;padding:24px}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:4px}
+.page-sub{font-size:13px;color:#718096;margin-bottom:20px}
+.card{background:#fff;border-radius:10px;border:1px solid #e2e8f0;padding:20px}
+.card-sm{padding:14px 16px}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border-radius:10px;border:1px solid #e2e8f0;padding:14px 16px}
+.kpi-label{font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.kpi-value{font-size:26px;font-weight:700}
+.kpi-total{color:#1a1a2e}.kpi-red{color:var(--red)}.kpi-yellow{color:var(--yellow)}.kpi-green{color:var(--green)}.kpi-over{color:#7b2d8b}
+.filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-label{font-size:11px;color:#718096;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+select,input[type=text],input[type=email],input[type=password],textarea{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;color:#1a1a2e;background:#fff;outline:none;transition:border 0.15s}
+select:focus,input:focus,textarea:focus{border-color:#2980b9}
+textarea{resize:vertical;min-height:70px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 12px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#718096;background:#f7fafc;border-bottom:1px solid #e2e8f0}
+td{padding:10px 12px;border-bottom:1px solid #f0f2f5;color:#2d3748;vertical-align:middle}
+tr:hover td{background:#fafbfc}
+.status-dot{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:600}
+.status-red{background:var(--red-bg);color:var(--red-text)}
+.status-yellow{background:var(--yellow-bg);color:var(--yellow-text)}
+.status-green{background:var(--green-bg);color:var(--green-text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:600;color:#4a5568}
+.checkbox-group{display:flex;flex-direction:column;gap:8px}
+.checkbox-item{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:8px 12px;border:1px solid #e2e8f0;border-radius:6px;transition:all 0.1s}
+.checkbox-item:hover{background:#f7fafc;border-color:#cbd5e0}
+.checkbox-item.checked{background:#ebf4ff;border-color:#2980b9;color:#2980b9}
+.checkbox-item input{width:15px;height:15px;cursor:pointer}
+.section-title{font-size:14px;font-weight:700;color:#1a1a2e;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f2f5}
+.overdue-panel{background:#fff8f8;border:1px solid #fde8e8;border-radius:10px;padding:16px;margin-bottom:16px}
+.overdue-title{font-size:13px;font-weight:700;color:var(--red-text);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.overdue-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #fde8e8;font-size:12px}
+.overdue-item:last-child{border-bottom:none}
+.overdue-days{background:var(--red-bg);color:var(--red-text);padding:2px 8px;border-radius:8px;font-weight:700;font-size:11px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:12px;padding:24px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.tabs{display:flex;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:20px}
+.tab{padding:8px 16px;font-size:13px;cursor:pointer;color:#718096;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.1s}
+.tab.active{color:#2980b9;border-bottom-color:#2980b9;font-weight:600}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.tag-info{background:#ebf4ff;color:#2980b9}
+.empty{text-align:center;padding:40px;color:#a0aec0;font-size:13px}
+.alert{padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:14px}
+.alert-success{background:#eafaf1;color:#1e8449;border:1px solid #a9dfbf}
+.alert-error{background:#fdecea;color:#c0392b;border:1px solid #f5b7b1}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%)}
+.login-card{background:#fff;border-radius:14px;padding:36px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo h2{font-size:22px;font-weight:800;color:#1a1a2e}
+.login-logo p{font-size:12px;color:#718096;margin-top:4px}
+.progress-bar{height:4px;background:#e2e8f0;border-radius:2px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:2px;transition:width 0.3s}
+.suggested-card{background:#fffbf0;border:1px solid #fde68a;border-radius:8px;padding:12px;margin-bottom:8px}
+.suggested-card .suggested-title{font-size:13px;font-weight:600;color:#92400e;margin-bottom:4px}
+.btn-approve{background:#27ae60;color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:12px;cursor:pointer}
+.btn-reject{background:#e74c3c;color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:12px;cursor:pointer}
+.header-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.badge-count{background:#e74c3c;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const DB = {
+  users:[
+    {id:'a1',name:'Admin One',email:'admin1@company.com',password:'admin123',role:'admin'},
+    {id:'a2',name:'Admin Two',email:'admin2@company.com',password:'admin123',role:'admin'},
+    {id:'p1',name:'Rahul Sharma',email:'rahul@partner.com',password:'partner123',role:'partner'},
+    {id:'p2',name:'Priya Mehta',email:'priya@partner.com',password:'partner123',role:'partner'},
+    {id:'p3',name:'Amit Patel',email:'amit@partner.com',password:'partner123',role:'partner'},
+  ],
+  companies:[
+    {id:'c1',name:'TechNova Solutions',email:'contact@technova.com'},
+    {id:'c2',name:'BlueWave Retail',email:'info@bluewave.com'},
+    {id:'c3',name:'Greenfield Agro',email:'gf@greenfield.com'},
+  ],
+  stages:[
+    {id:'s1',name:'Prospecting'},
+    {id:'s2',name:'Demo'},
+    {id:'s3',name:'Negotiation'},
+    {id:'s4',name:'Closed'},
+  ],
+  updates:[
+    {id:'u1',partnerId:'p1',companyId:'c1',stageId:'s2',
+     params:{initial:true,trial:true,executed:false,followup:false},
+     remarks:'First demo went well',connectDate:'2026-03-20',nextConnectDate:'2026-03-28',createdAt:'2026-03-20'},
+    {id:'u2',partnerId:'p2',companyId:'c2',stageId:'s1',
+     params:{initial:true,trial:false,executed:false,followup:false},
+     remarks:'Intro call done',connectDate:'2026-04-01',nextConnectDate:'2026-04-05',createdAt:'2026-04-01'},
+    {id:'u3',partnerId:'p3',companyId:'c3',stageId:'s3',
+     params:{initial:true,trial:true,executed:true,followup:false},
+     remarks:'Awaiting final approval',connectDate:'2026-04-10',nextConnectDate:'2026-04-14',createdAt:'2026-04-10'},
+  ],
+  suggested:[
+    {id:'sg1',partnerId:'p1',companyId:'c1',type:'Email detected: meeting follow-up for TechNova Solutions',draft:{params:{initial:true,trial:true,executed:true,followup:false},remarks:'System detected trial execution confirmation via email'},status:'pending'},
+  ]
+};
+let currentUser=null,currentPage='dashboard',modal=null,alert_msg=null,alert_type=null;
+let filters={company:'',partner:'',stage:'',status:''};
+let editTarget=null;
+
+function uid(){return '_'+Math.random().toString(36).substr(2,9)}
+function today(){return new Date().toISOString().split('T')[0]}
+
+function getStatus(params){
+  const cnt=[params.initial,params.trial,params.executed,params.followup].filter(Boolean).length;
+  if(cnt>=3)return 'green';
+  if(cnt==2)return 'yellow';
+  return 'red';
+}
+
+function overdueDays(nextDate){
+  if(!nextDate)return 0;
+  const diff=new Date(today())-new Date(nextDate);
+  return diff>0?Math.floor(diff/86400000):0;
+}
+
+function getEnrichedUpdates(){
+  return DB.updates.map(u=>{
+    const company=DB.companies.find(c=>c.id==u.companyId)||{name:'?'};
+    const partner=DB.users.find(p=>p.id==u.partnerId)||{name:'?'};
+    const stage=DB.stages.find(s=>s.id==u.stageId)||{name:'?'};
+    const status=getStatus(u.params);
+    const od=overdueDays(u.nextConnectDate);
+    return {...u,companyName:company.name,partnerName:partner.name,stageName:stage.name,status,overdueDays:od};
+  });
+}
+
+function render(){
+  document.getElementById('app').innerHTML=currentUser?renderApp():renderLogin();
+  attachEvents();
+}
+
+function renderLogin(){
+  return `<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <h2>PartnerTrack</h2>
+      <p>Project & Partner Dashboard</p>
+    </div>
+    ${alert_msg?`<div class="alert alert-${alert_type}">${alert_msg}</div>`:''}
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Email</label>
+      <input type="email" id="login-email" placeholder="your@email.com" value="">
+    </div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label class="form-label">Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:10px" onclick="doLogin()">Sign In</button>
+    <p style="text-align:center;font-size:12px;color:#a0aec0;margin-top:16px">Demo: admin1@company.com / admin123<br>or rahul@partner.com / partner123</p>
+  </div></div>`;
+}
+
+function renderApp(){
+  const eu=getEnrichedUpdates();
+  const filtered=applyFilters(eu);
+  const overdueItems=eu.filter(u=>u.overdueDays>0);
+  const suggestedForUser=currentUser.role==='partner'?DB.suggested.filter(s=>s.partnerId===currentUser.id&&s.status==='pending'):DB.suggested.filter(s=>s.status==='pending');
+  return `
+  <div class="topbar">
+    <h1>PartnerTrack</h1>
+    <div class="topbar-right">
+      <span class="user-badge">${currentUser.name}</span>
+      <span class="role-pill role-${currentUser.role}">${currentUser.role}</span>
+      <button class="btn btn-ghost btn-sm" style="color:#aaa" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+  <div class="main-layout">
+    ${renderSidebar(overdueItems,suggestedForUser)}
+    <div class="content">
+      ${alert_msg?`<div class="alert alert-${alert_type}" id="alert-box">${alert_msg}</div>`:''}
+      <div id="page-dashboard" class="page ${currentPage==='dashboard'?'active':''}">
+        ${renderDashboard(eu,filtered,overdueItems)}
+      </div>
+      <div id="page-input" class="page ${currentPage==='input'?'active':''}">
+        ${renderInputForm()}
+      </div>
+      <div id="page-suggested" class="page ${currentPage==='suggested'?'active':''}">
+        ${renderSuggested(suggestedForUser)}
+      </div>
+      <div id="page-companies" class="page ${currentPage==='companies'?'active':''}">
+        ${renderCompanies()}
+      </div>
+      <div id="page-partners" class="page ${currentPage==='partners'?'active':''}">
+        ${renderPartners()}
+      </div>
+      <div id="page-stages" class="page ${currentPage==='stages'?'active':''}">
+        ${renderStages()}
+      </div>
+    </div>
+  </div>
+  ${modal?renderModal():''}`;
+}
+
+function renderSidebar(overdueItems,suggested){
+  const navItem=(page,icon,label,badge='')=>`<div class="nav-item ${currentPage===page?'active':''}" onclick="navTo('${page}')">${icon} ${label}${badge}</div>`;
+  const odBadge=overdueItems.length>0?`<span class="badge-count">${overdueItems.length}</span>`:'';
+  const sgBadge=suggested.length>0?`<span class="badge-count">${suggested.length}</span>`:'';
+  return `<div class="sidebar">
+  <div class="nav-icon" style="padding:0 16px 8px;font-size:11px;color:#a0aec0;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-top:8px">Navigation</div>
+  ${navItem('dashboard','📊','Dashboard',odBadge)}
+  ${navItem('input','✏️','Submit Update')}
+  ${navItem('suggested','💡','Suggested'+sgBadge,'')}
+  ${currentUser.role==='admin'?`
+  <div class="sidebar-section">Admin</div>
+  ${navItem('companies','🏢','Companies')}
+  ${navItem('partners','👥','Partners')}
+  ${navItem('stages','🔖','Stages')}
+  `:''}
+  </div>`;
+}
+
+function applyFilters(eu){
+  return eu.filter(u=>{
+    if(filters.company&&u.companyId!==filters.company)return false;
+    if(filters.partner&&u.partnerId!==filters.partner)return false;
+    if(filters.stage&&u.stageId!==filters.stage)return false;
+    if(filters.status&&u.status!==filters.status)return false;
+    return true;
+  });
+}
+
+function renderDashboard(eu,filtered,overdueItems){
+  const red=filtered.filter(u=>u.status==='red').length;
+  const yellow=filtered.filter(u=>u.status==='yellow').length;
+  const green=filtered.filter(u=>u.status==='green').length;
+  const over=filtered.filter(u=>u.overdueDays>0).length;
+  return `
+  <div class="page-title">Live Dashboard</div>
+  <div class="page-sub">Real-time project & partner activity tracking</div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Total Projects</div><div class="kpi-value kpi-total">${filtered.length}</div></div>
+    <div class="kpi"><div class="kpi-label">🔴 Red</div><div class="kpi-value kpi-red">${red}</div></div>
+    <div class="kpi"><div class="kpi-label">🟡 Yellow</div><div class="kpi-value kpi-yellow">${yellow}</div></div>
+    <div class="kpi"><div class="kpi-label">🟢 Green</div><div class="kpi-value kpi-green">${green}</div></div>
+    <div class="kpi"><div class="kpi-label">⏰ Overdue</div><div class="kpi-value kpi-over">${over}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="filters">
+      <div class="filter-group"><div class="filter-label">Company</div>
+        <select onchange="setFilter('company',this.value)">
+          <option value="">All Companies</option>
+          ${DB.companies.map(c=>`<option value="${c.id}" ${filters.company===c.id?'selected':''}>${c.name}</option>`).join('')}
+        </select>
+      </div>
+      ${currentUser.role==='admin'?`<div class="filter-group"><div class="filter-label">Partner</div>
+        <select onchange="setFilter('partner',this.value)">
+          <option value="">All Partners</option>
+          ${DB.users.filter(u=>u.role==='partner').map(u=>`<option value="${u.id}" ${filters.partner===u.id?'selected':''}>${u.name}</option>`).join('')}
+        </select>
+      </div>`:''}
+      <div class="filter-group"><div class="filter-label">Stage</div>
+        <select onchange="setFilter('stage',this.value)">
+          <option value="">All Stages</option>
+          ${DB.stages.map(s=>`<option value="${s.id}" ${filters.stage===s.id?'selected':''}>${s.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="filter-group"><div class="filter-label">Status</div>
+        <select onchange="setFilter('status',this.value)">
+          <option value="">All Status</option>
+          <option value="red" ${filters.status==='red'?'selected':''}>🔴 Red</option>
+          <option value="yellow" ${filters.status==='yellow'?'selected':''}>🟡 Yellow</option>
+          <option value="green" ${filters.status==='green'?'selected':''}>🟢 Green</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear</button>
+    </div>
+  </div>
+  ${overdueItems.length>0?`<div class="overdue-panel">
+    <div class="overdue-title">⏰ Overdue Follow-ups (${overdueItems.length})</div>
+    ${overdueItems.map(u=>`<div class="overdue-item">
+      <div><strong>${u.companyName}</strong> — ${u.partnerName} <span class="tag tag-info">${u.stageName}</span></div>
+      <span class="overdue-days">+${u.overdueDays} days overdue</span>
+    </div>`).join('')}
+  </div>`:''}
+  <div class="card">
+    <div class="section-title">Project Activity (${filtered.length} records)</div>
+    ${filtered.length===0?'<div class="empty">No records match current filters</div>':`
+    <table>
+      <thead><tr>
+        <th>Company</th><th>Partner</th><th>Stage</th><th>Status</th>
+        <th>Progress</th><th>Next Connect</th><th>Overdue</th><th>Remarks</th>
+        ${currentUser.role==='admin'?'<th>Actions</th>':''}
+      </tr></thead>
+      <tbody>
+        ${filtered.map(u=>{
+          const cnt=[u.params.initial,u.params.trial,u.params.executed,u.params.followup].filter(Boolean).length;
+          return `<tr>
+            <td><strong>${u.companyName}</strong></td>
+            <td>${u.partnerName}</td>
+            <td><span class="tag tag-info">${u.stageName}</span></td>
+            <td><span class="status-dot status-${u.status}">${u.status==='red'?'🔴 Red':u.status==='yellow'?'🟡 Yellow':'🟢 Green'}</span></td>
+            <td>
+              <div style="font-size:12px;color:#718096">${cnt}/4 done</div>
+              <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${cnt*25}%;background:${u.status==='green'?'#27ae60':u.status==='yellow'?'#f39c12':'#e74c3c'}"></div></div>
+            </td>
+            <td style="font-size:12px">${u.nextConnectDate||'—'}</td>
+            <td>${u.overdueDays>0?`<span class="overdue-days">+${u.overdueDays}d</span>`:'<span style="color:#27ae60;font-size:12px">On track</span>'}</td>
+            <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.remarks||'—'}</td>
+            ${currentUser.role==='admin'?`<td><button class="btn btn-danger btn-sm" onclick="deleteUpdate('${u.id}')">Del</button></td>`:''}
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`}
+  </div>`;
+}
+
+function renderInputForm(){
+  const eu=getEnrichedUpdates();
+  const myUpdates=currentUser.role==='admin'?eu:eu.filter(u=>u.partnerId===currentUser.id);
+  return `
+  <div class="page-title">Submit Progress Update</div>
+  <div class="page-sub">Select company and stage, then fill in your progress details</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+    <div class="card">
+      <div class="section-title">New / Update Entry</div>
+      <div class="form-grid">
+        ${currentUser.role==='admin'?`<div class="form-group"><label class="form-label">Partner</label>
+          <select id="f-partner">
+            ${DB.users.filter(u=>u.role==='partner').map(u=>`<option value="${u.id}">${u.name}</option>`).join('')}
+          </select></div>`:''}
+        <div class="form-group"><label class="form-label">Company *</label>
+          <select id="f-company">
+            <option value="">Select company</option>
+            ${DB.companies.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Stage *</label>
+          <select id="f-stage">
+            <option value="">Select stage</option>
+            ${DB.stages.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Connect Date</label>
+          <input type="text" id="f-connect" placeholder="YYYY-MM-DD" value="${today()}">
+        </div>
+        <div class="form-group"><label class="form-label">Next Connect Date</label>
+          <input type="text" id="f-nextconnect" placeholder="YYYY-MM-DD">
+        </div>
+        <div class="form-group full"><label class="form-label">Progress Parameters</label>
+          <div class="checkbox-group">
+            ${[['f-initial','Initial Meeting Completed'],['f-trial','Trial Planning Completed'],['f-executed','Trial Executed'],['f-followup','Final Follow-Up Completed']].map(([id,label])=>`
+            <label class="checkbox-item" id="lbl-${id}" onclick="toggleCheck('${id}')">
+              <input type="checkbox" id="${id}" onclick="event.stopPropagation();syncCheck('${id}')"> ${label}
+            </label>`).join('')}
+          </div>
+        </div>
+        <div class="form-group full"><label class="form-label">Remarks</label>
+          <textarea id="f-remarks" placeholder="Add any notes or remarks..."></textarea>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="submitUpdate()">Submit Update</button>
+        <button class="btn btn-ghost" onclick="resetForm()">Reset</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Your Recent Updates (${myUpdates.length})</div>
+      ${myUpdates.length===0?'<div class="empty">No updates yet</div>':`
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${myUpdates.map(u=>{
+          const cnt=[u.params.initial,u.params.trial,u.params.executed,u.params.followup].filter(Boolean).length;
+          return `<div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <strong style="font-size:13px">${u.companyName}</strong>
+              <span class="status-dot status-${u.status}" style="font-size:11px">${u.status==='red'?'🔴':u.status==='yellow'?'🟡':'🟢'} ${u.status}</span>
+            </div>
+            <div style="font-size:12px;color:#718096">${u.stageName} • ${cnt}/4 completed • ${u.partnerName}</div>
+            ${u.remarks?`<div style="font-size:12px;color:#4a5568;margin-top:4px">${u.remarks}</div>`:''}
+          </div>`;}).join('')}
+      </div>`}
+    </div>
+  </div>`;
+}
+
+function renderSuggested(items){
+  return `
+  <div class="page-title">Suggested Updates</div>
+  <div class="page-sub">System-detected activity — review and approve or reject each suggestion</div>
+  ${items.length===0?'<div class="card"><div class="empty">No pending suggestions</div></div>':
+  items.map(s=>{
+    const company=DB.companies.find(c=>c.id==s.companyId)||{name:'?'};
+    const partner=DB.users.find(p=>p.id==s.partnerId)||{name:'?'};
+    return `<div class="suggested-card">
+      <div class="suggested-title">💡 ${s.type}</div>
+      <div style="font-size:12px;color:#78350f;margin-bottom:6px">Company: ${company.name} • Partner: ${partner.name}</div>
+      <div style="font-size:12px;background:#fffde7;padding:8px;border-radius:5px;margin-bottom:8px;border:1px solid #fde68a">
+        <strong>Draft update:</strong><br>
+        ${Object.entries(s.draft.params).map(([k,v])=>`${k}: ${v?'✓':'✗'}`).join(' | ')}<br>
+        Remarks: ${s.draft.remarks}
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-approve" onclick="approveSuggested('${s.id}')">Approve & Submit</button>
+        <button class="btn-reject" onclick="rejectSuggested('${s.id}')">Reject</button>
+        <button class="btn btn-ghost btn-sm" onclick="editSuggested('${s.id}')">Edit Draft</button>
+      </div>
+    </div>`;}).join('')}`;
+}
+
+function renderCompanies(){
+  return `
+  <div class="header-actions">
+    <div><div class="page-title">Companies</div><div class="page-sub">Manage customer accounts and their contact emails</div></div>
+    <button class="btn btn-primary" onclick="openModal('add-company')">+ Add Company</button>
+  </div>
+  <div class="card">
+    ${DB.companies.length===0?'<div class="empty">No companies yet</div>':`
+    <table>
+      <thead><tr><th>#</th><th>Company Name</th><th>Email</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${DB.companies.map((c,i)=>`<tr>
+          <td style="color:#a0aec0">${i+1}</td>
+          <td><strong>${c.name}</strong></td>
+          <td style="color:#718096">${c.email}</td>
+          <td style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm" onclick="openModal('edit-company','${c.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCompany('${c.id}')">Delete</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`}
+  </div>`;
+}
+
+function renderPartners(){
+  const partners=DB.users.filter(u=>u.role==='partner');
+  return `
+  <div class="header-actions">
+    <div><div class="page-title">Partners</div><div class="page-sub">Manage partner users and their access</div></div>
+    <button class="btn btn-primary" onclick="openModal('add-partner')">+ Add Partner</button>
+  </div>
+  <div class="card">
+    ${partners.length===0?'<div class="empty">No partners yet</div>':`
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${partners.map((p,i)=>`<tr>
+          <td style="color:#a0aec0">${i+1}</td>
+          <td><strong>${p.name}</strong></td>
+          <td style="color:#718096">${p.email}</td>
+          <td style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm" onclick="openModal('edit-partner','${p.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deletePartner('${p.id}')">Delete</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`}
+  </div>`;
+}
+
+function renderStages(){
+  return `
+  <div class="header-actions">
+    <div><div class="page-title">Stages</div><div class="page-sub">Configure pipeline stages used across all projects</div></div>
+    <button class="btn btn-primary" onclick="openModal('add-stage')">+ Add Stage</button>
+  </div>
+  <div class="card">
+    ${DB.stages.length===0?'<div class="empty">No stages yet</div>':`
+    <table>
+      <thead><tr><th>Order</th><th>Stage Name</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${DB.stages.map((s,i)=>`<tr>
+          <td style="color:#a0aec0">${i+1}</td>
+          <td><strong>${s.name}</strong></td>
+          <td style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm" onclick="openModal('edit-stage','${s.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteStage('${s.id}')">Delete</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`}
+  </div>`;
+}
+
+function renderModal(){
+  const {type,id}=modal;
+  let content='';
+  if(type==='add-company'||type==='edit-company'){
+    const c=type==='edit-company'?DB.companies.find(x=>x.id===id):null;
+    content=`<div class="modal-title">${type==='add-company'?'Add Company':'Edit Company'}</div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Company Name *</label>
+      <input type="text" id="m-name" value="${c?c.name:''}"></div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Common Email *</label>
+      <input type="email" id="m-email" value="${c?c.email:''}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCompany('${id||''}')">Save</button>
+    </div>`;
+  } else if(type==='add-partner'||type==='edit-partner'){
+    const p=type==='edit-partner'?DB.users.find(x=>x.id===id):null;
+    content=`<div class="modal-title">${type==='add-partner'?'Add Partner':'Edit Partner'}</div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Full Name *</label>
+      <input type="text" id="m-name" value="${p?p.name:''}"></div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Email *</label>
+      <input type="email" id="m-email" value="${p?p.email:''}"></div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Password *</label>
+      <input type="password" id="m-pass" value="${p?p.password:''}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePartner('${id||''}')">Save</button>
+    </div>`;
+  } else if(type==='add-stage'||type==='edit-stage'){
+    const s=type==='edit-stage'?DB.stages.find(x=>x.id===id):null;
+    content=`<div class="modal-title">${type==='add-stage'?'Add Stage':'Edit Stage'}</div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">Stage Name *</label>
+      <input type="text" id="m-name" value="${s?s.name:''}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStage('${id||''}')">Save</button>
+    </div>`;
+  }
+  return `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${content}</div></div>`;
+}
+
+function attachEvents(){}
+
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const user=DB.users.find(u=>u.email===email&&u.password===pass);
+  if(user){currentUser=user;alert_msg=null;currentPage='dashboard';render();}
+  else{alert_msg='Invalid email or password';alert_type='error';render();}
+}
+function doLogout(){currentUser=null;alert_msg=null;render();}
+function navTo(page){currentPage=page;alert_msg=null;render();}
+function setFilter(k,v){filters[k]=v;render();}
+function clearFilters(){filters={company:'',partner:'',stage:'',status:''};render();}
+function openModal(type,id=null){modal={type,id};render();}
+function closeModal(){modal=null;render();}
+
+function showAlert(msg,type){alert_msg=msg;alert_type=type;render();setTimeout(()=>{alert_msg=null;render();},3000);}
+
+function toggleCheck(id){
+  const cb=document.getElementById(id);
+  if(cb){cb.checked=!cb.checked;syncCheck(id);}
+}
+function syncCheck(id){
+  const cb=document.getElementById(id);
+  const lbl=document.getElementById('lbl-'+id);
+  if(cb&&lbl){
+    if(cb.checked)lbl.classList.add('checked');else lbl.classList.remove('checked');
+  }
+}
+
+function submitUpdate(){
+  const companyId=document.getElementById('f-company')?.value;
+  const stageId=document.getElementById('f-stage')?.value;
+  if(!companyId||!stageId){showAlert('Please select company and stage','error');return;}
+  const partnerId=currentUser.role==='admin'?(document.getElementById('f-partner')?.value||currentUser.id):currentUser.id;
+  const params={
+    initial:document.getElementById('f-initial')?.checked||false,
+    trial:document.getElementById('f-trial')?.checked||false,
+    executed:document.getElementById('f-executed')?.checked||false,
+    followup:document.getElementById('f-followup')?.checked||false,
+  };
+  const remarks=document.getElementById('f-remarks')?.value||'';
+  const connectDate=document.getElementById('f-connect')?.value||today();
+  const nextConnectDate=document.getElementById('f-nextconnect')?.value||'';
+  const existing=DB.updates.find(u=>u.partnerId===partnerId&&u.companyId===companyId&&u.stageId===stageId);
+  if(existing){
+    existing.params=params;existing.remarks=remarks;existing.connectDate=connectDate;existing.nextConnectDate=nextConnectDate;
+  } else {
+    DB.updates.push({id:uid(),partnerId,companyId,stageId,params,remarks,connectDate,nextConnectDate,createdAt:today()});
+  }
+  showAlert('Update submitted successfully!','success');
+  currentPage='dashboard';
+}
+
+function resetForm(){render();}
+
+function deleteUpdate(id){
+  DB.updates=DB.updates.filter(u=>u.id!==id);
+  showAlert('Record deleted','success');
+}
+
+function saveCompany(id){
+  const name=document.getElementById('m-name')?.value.trim();
+  const email=document.getElementById('m-email')?.value.trim();
+  if(!name||!email){showAlert('Name and email required','error');return;}
+  if(id){const c=DB.companies.find(x=>x.id===id);if(c){c.name=name;c.email=email;}}
+  else{DB.companies.push({id:uid(),name,email});}
+  modal=null;showAlert('Company saved','success');
+}
+function deleteCompany(id){DB.companies=DB.companies.filter(c=>c.id!==id);showAlert('Company deleted','success');}
+
+function savePartner(id){
+  const name=document.getElementById('m-name')?.value.trim();
+  const email=document.getElementById('m-email')?.value.trim();
+  const pass=document.getElementById('m-pass')?.value;
+  if(!name||!email||!pass){showAlert('All fields required','error');return;}
+  if(id){const p=DB.users.find(x=>x.id===id);if(p){p.name=name;p.email=email;p.password=pass;}}
+  else{DB.users.push({id:uid(),name,email,password:pass,role:'partner'});}
+  modal=null;showAlert('Partner saved','success');
+}
+function deletePartner(id){
+  if(id===currentUser.id){showAlert("Can't delete yourself",'error');return;}
+  DB.users=DB.users.filter(u=>u.id!==id);showAlert('Partner deleted','success');
+}
+
+function saveStage(id){
+  const name=document.getElementById('m-name')?.value.trim();
+  if(!name){showAlert('Stage name required','error');return;}
+  if(id){const s=DB.stages.find(x=>x.id===id);if(s){s.name=name;}}
+  else{DB.stages.push({id:uid(),name});}
+  modal=null;showAlert('Stage saved','success');
+}
+function deleteStage(id){DB.stages=DB.stages.filter(s=>s.id!==id);showAlert('Stage deleted','success');}
+
+function approveSuggested(id){
+  const s=DB.suggested.find(x=>x.id===id);
+  if(!s)return;
+  DB.updates.push({id:uid(),partnerId:s.partnerId,companyId:s.companyId,stageId:DB.stages[0]?.id||'s1',params:s.draft.params,remarks:s.draft.remarks,connectDate:today(),nextConnectDate:'',createdAt:today()});
+  s.status='approved';
+  showAlert('Suggestion approved and submitted!','success');
+}
+function rejectSuggested(id){
+  const s=DB.suggested.find(x=>x.id===id);
+  if(s)s.status='rejected';
+  showAlert('Suggestion rejected','success');
+}
+function editSuggested(id){
+  const s=DB.suggested.find(x=>x.id===id);
+  if(!s)return;
+  s.status='rejected';
+  currentPage='input';
+  render();
+  setTimeout(()=>{
+    if(document.getElementById('f-company'))document.getElementById('f-company').value=s.companyId;
+  },100);
+}
+
+render();
+</script>
+</body>
+</html>
